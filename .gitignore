@@ -1,0 +1,74 @@
+# -----------------------------
+# Python
+# -----------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pdb
+*.pkl
+*.pickle
+*.log
+
+# Byte-compiled / optimized / DLL files
+*.py[cod]
+*$py.class
+
+# -----------------------------
+# Virtual Environment
+# -----------------------------
+venv/
+env/
+ENV/
+.venv/
+.ENV/
+.virtualenv/
+
+# -----------------------------
+# Flask Cache / Build Data
+# -----------------------------
+instance/
+.cache/
+*.db
+*.sqlite
+*.sqlite3
+
+# -----------------------------
+# Jupyter Notebooks
+# -----------------------------
+.ipynb_checkpoints/
+
+# -----------------------------
+# VS Code
+# -----------------------------
+.vscode/
+.history/
+
+# -----------------------------
+# OS / System Files
+# -----------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# -----------------------------
+# Environment Variables
+# -----------------------------
+.env
+*.env
+
+# -----------------------------
+# Compiled Models / Checkpoints
+# -----------------------------
+*.h5
+*.hdf5
+*.ckpt
+*.pth
+*.pt
+
+# -----------------------------
+# Output Files (Optional)
+# -----------------------------
+static/outputs/*.md
+static/outputs/*.json
+static/graphs/*.json
