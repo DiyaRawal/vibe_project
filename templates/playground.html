@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sleek Sense – Playground</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Lato', sans-serif;
+      background: #ffffff;
+      color: #1a3b20;
+      scroll-behavior: smooth;
+    }
+    h1, h2, h3 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+    }
+    .navbar {
+      background: #fff;
+      border-bottom: 1px solid #eee;
+    }
+    .navbar-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #2e7d32 !important;
+    }
+    .nav-link {
+      color: #1a3b20 !important;
+      font-weight: 500;
+    }
+    .nav-link:hover {
+      color: #6da34d !important;
+    }
+    .section-card {
+      border: 1px solid #e6eedc;
+      padding: 2rem;
+      border-radius: 14px;
+      margin-bottom: 2rem;
+      background: #fafdfa;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s;
+    }
+    .section-card:hover {
+      transform: translateY(-3px);
+    }
+    .lyrics-box {
+      background: #fff;
+      border: 1px solid #d9e4d4;
+      border-radius: 10px;
+      padding: 1.5rem;
+      max-height: 500px;
+      overflow-y: auto;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .keyword-badge {
+      display: inline-block;
+      background: #cde7be;
+      color: #1a3b20;
+      border-radius: 15px;
+      padding: 4px 10px;
+      margin: 3px;
+      font-size: 0.85rem;
+    }
+    .btn-success {
+      background-color: #6da34d;
+      border-color: #6da34d;
+    }
+    .btn-success:hover {
+      background-color: #4CAF50;
+      border-color: #4CAF50;
+    }
+    footer {
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg fixed-top shadow-sm">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center" href="/">
+        <img src="/static/logo.png" alt="Logo" style="height:40px;margin-right:8px;">
+        Sleek Sense
+      </a>
+      <div class="collapse navbar-collapse justify-content-end">
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" href="/">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="/psychology">Psychological Impacts</a></li>
+          <li class="nav-item"><a class="nav-link active" href="/playground">Playground</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-5 pt-5">
+    <h1 class="text-center mb-5" data-aos="fade-up">Playground – AI Models</h1>
+
+    <!-- Song Lyrics Analyzer -->
+    <div class="section-card" data-aos="fade-up">
+      <h3>🎵 Analyze Song Lyrics</h3>
+      <p>Enter a song name (Artist – Title) to explore its sentiment and brand discourse.</p>
+      <form id="songForm" class="d-flex mb-3">
+        <input type="text" id="songInput" class="form-control me-2" placeholder="e.g., Taylor Swift – Style" required>
+        <button type="submit" class="btn btn-success">Analyze</button>
+      </form>
+      <div id="lyricsResult" class="lyrics-box" style="display:none;"></div>
+    </div>
+
+    <!-- Blog / Article Analyzer -->
+    <div class="section-card" data-aos="fade-up">
+      <h3>📝 Analyze Blog / Article</h3>
+      <p>Paste your article below to analyze its sentiment, topics, and discourse features.</p>
+      <form id="blogForm" class="mb-3">
+        <textarea id="blogInput" class="form-control" rows="7" placeholder="Paste blog text here..." required></textarea>
+        <button type="submit" class="btn btn-success mt-3">Analyze Article</button>
+      </form>
+      <div id="blogResult" class="lyrics-box" style="display:none;">
+        <div id="blogContent"></div>
+        <canvas id="discourseChart" class="mt-4" style="max-height:300px;"></canvas>
+        <div class="mt-3">
+          <button id="generateCdaBtn" class="btn btn-success" style="display:none;">Generate CDA Report (Markdown)</button>
+        </div>
+        <div id="cdaStatus" class="mt-2" style="display:none;"></div>
+      </div>
+
+    </div>
+    <!-- ===== Gemini Image Analyzer (replace existing image-analysis block) ===== -->
+    <!-- ===== Fixed-JSON Image Analysis (drop-in replacement) ===== -->
+    <div class="section-card" data-aos="fade-up" id="fixedImageAnalysisCard">
+      <h3>🖼️ Image → Psychological CDA</h3>
+      <p>Choose an image (ad, Instagram post, product). </p>
+
+      <div class="d-flex gap-2 align-items-start mb-3">
+        <input id="fixedImageInput" type="file" accept="image/*" class="form-control" />
+        <input id="fixedImageTitle" type="text" class="form-control" placeholder="Optional report title (will be used for filename)" />
+        <button id="fixedGenerateBtn" type="button" class="btn btn-success">Generate CDA </button>
+      </div>
+
+      <div id="fixedImageResult" style="display:none;">
+        <div class="row">
+          <div class="col-md-4 mb-3">
+            <div style="border:1px solid #e6eedc;border-radius:12px;padding:12px;background:#fff;">
+              <h6 style="margin-top:0">Image Preview</h6>
+              <img id="fixedPreviewImg" src="" alt="preview" style="width:100%;border-radius:8px;object-fit:cover;max-height:260px;" />
+              <div id="fixedFileUrl" style="font-size:12px;color:#555;margin-top:8px;word-break:break-all"></div>
+            </div>
+          </div>
+
+          <div class="col-md-8">
+            <div style="border:1px solid #e6eedc;border-radius:12px;padding:14px;background:#fafdfa;">
+              <h6 style="margin:0 0 8px 0">Sentiment</h6>
+              <div id="fixedSentimentBadge" style="display:inline-block;padding:8px 12px;border-radius:8px;background:#c8f2d0;color:#064a1f;font-weight:600;">Positive</div>
+
+              <hr style="margin:12px 0;">
+
+              <div id="fixedKeyThemesWrap" style="margin-bottom:12px;">
+                <h6 style="margin:0 0 8px 0">Key Themes</h6>
+                <div id="fixedKeyThemes"></div>
+              </div>
+
+              <div id="fixedRhetoricalWrap" style="margin-bottom:12px;">
+                <h6 style="margin:0 0 8px 0">Rhetorical Techniques</h6>
+                <div id="fixedRhetorical"></div>
+              </div>
+
+              <div id="fixedPsychImpactWrap" style="margin-bottom:12px;">
+                <h6 style="margin:0 0 8px 0">Psychological Impact</h6>
+                <div id="fixedPsychImpact"></div>
+              </div>
+
+              <div id="fixedPowerWrap" style="margin-bottom:12px;">
+                <h6 style="margin:0 0 8px 0">Power Dynamics</h6>
+                <div id="fixedPowerDynamic" style="padding:10px;border-radius:8px;background:#fff6ea;color:#6a4b00;"></div>
+              </div>
+
+              <div class="d-flex gap-2 mt-2">
+                <button id="fixedDownloadJson" class="btn btn-outline-dark">Download JSON</button>
+                <button id="fixedDownloadMd" class="btn btn-outline-secondary">Download Markdown</button>
+                <button id="fixedShowRaw" class="btn btn-outline-primary">Show raw JSON</button>
+              </div>
+
+              <div id="fixedRawBox" style="display:none;margin-top:12px;padding:10px;background:#fff;border-radius:8px;border:1px solid #eee;max-height:260px;overflow:auto;font-family:monospace;font-size:13px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== YouTube Redirect Section (Simple Redirect Only) ===== -->
+    <div class="section-card mt-4" data-aos="fade-up" id="youtubeRedirectCard">
+      <h3>▶ Analyze YouTube Video</h3>
+      
+
+      <div class="mb-3">
+        <label for="youtubeUrlSimple" class="form-label">YouTube URL</label>
+        <input id="youtubeUrlSimple" type="text" class="form-control" placeholder="https://www.youtube.com/watch?v=xxxxx">
+      </div>
+
+      <div class="d-flex gap-2">
+        <button id="youtubeRedirectBtn" type="button" class="btn btn-success">Go to Analyzer</button>
+        <button id="youtubeRedirectNewTabBtn" type="button" class="btn btn-outline-primary">Open in New Tab</button>
+      </div>
+
+      <div id="youtubeRedirectMsg" class="mt-3" style="display:none;padding:10px;border-radius:8px;background:#fafdfa;border:1px solid #e6eedc;color:#1a3b20;"></div>
+    </div>
+
+
+
+  </div>
+
+  <footer class="text-center mt-5 mb-3 text-muted">© Sleek Sense 2025</footer>
+
+  <!-- ---------- Scripts ---------- -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+  const input = document.getElementById("youtubeUrlSimple");
+  const goBtn = document.getElementById("youtubeRedirectBtn");
+  const goNewTabBtn = document.getElementById("youtubeRedirectNewTabBtn");
+  const msg = document.getElementById("youtubeRedirectMsg");
+
+  function showMsg(txt, error=false) {
+    msg.style.display = "block";
+    msg.textContent = txt;
+    msg.style.background = error ? "#ffecec" : "#fafdfa";
+    msg.style.borderColor = error ? "#ffb3b3" : "#e6eedc";
+  }
+
+  function isValidYouTube(url) {
+    return /^(https?:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+$/.test(url.trim());
+  }
+
+  goBtn.addEventListener("click", () => {
+    const url = input.value.trim();
+    if (!url) {
+      showMsg("Please paste a YouTube URL first.", true);
+      return;
+    }
+    if (!isValidYouTube(url)) {
+      showMsg("Invalid YouTube URL. Example: https://www.youtube.com/watch?v=xxxx", true);
+      return;
+    }
+
+    // Redirect ONLY (no query params)
+    window.location.href = "http://127.0.0.1:5001";
+  });
+
+  goNewTabBtn.addEventListener("click", () => {
+    const url = input.value.trim();
+    if (!url) {
+      showMsg("Please paste a YouTube URL first.", true);
+      return;
+    }
+    if (!isValidYouTube(url)) {
+      showMsg("Invalid YouTube URL. Example: https://www.youtube.com/watch?v=xxxx", true);
+      return;
+    }
+
+    // Open in new tab
+    window.open("http://127.0.0.1:5001", "_blank");
+    showMsg("Opened analyzer in a new tab. If blocked, allow pop-ups.");
+  });
+});
+    // ---------- IMAGE ANALYZER ----------
+    document.addEventListener('DOMContentLoaded', () => {
+  const fixedInput = document.getElementById('fixedImageInput');
+  const fixedBtn = document.getElementById('fixedGenerateBtn');
+  const previewImg = document.getElementById('fixedPreviewImg');
+  const resultWrap = document.getElementById('fixedImageResult');
+  const fileUrlDiv = document.getElementById('fixedFileUrl');
+  const sentimentBadge = document.getElementById('fixedSentimentBadge');
+  const keyThemesDiv = document.getElementById('fixedKeyThemes');
+  const rhetoricalDiv = document.getElementById('fixedRhetorical');
+  const psychImpactDiv = document.getElementById('fixedPsychImpact');
+  const powerDiv = document.getElementById('fixedPowerDynamic');
+  const rawBox = document.getElementById('fixedRawBox');
+  const downloadJsonBtn = document.getElementById('fixedDownloadJson');
+  const downloadMdBtn = document.getElementById('fixedDownloadMd');
+  const showRawBtn = document.getElementById('fixedShowRaw');
+
+  // THE FIXED JSON (exactly as requested)
+  const FIXED_JSON = {
+    "FAST_FASHION": {
+      "SENTIMENT": "Conflicted (Dopamine-driven pleasure followed by Guilt)",
+      "KEY_THEMES": [
+        "Instant Gratification",
+        "Disposability",
+        "Conformity",
+        "Trend Cyclicity",
+        "Fear of Missing Out (FOMO)"
+      ],
+      "PSYCHOLOGICAL_IMPACT": {
+        "POSITIVE": "Temporary high; Feeling of social inclusion/relevance.",
+        "NEGATIVE": "Cognitive Dissonance (Guilt over ethics/waste); Stress from clutter; Perpetual dissatisfaction due to rapid obsolescence."
+      },
+      "RHETORICAL_TECHNIQUES": [
+        "Appeal to urgency ('Limited Time Only')",
+        "Low price/Deep discounts as rationalization for impulse buying",
+        "Normalization of constant replacement (Discourse of Abundance)"
+      ],
+      "POWER_DYNAMIC": "Monetizes insecurity by offering fleeting, affordable solutions to the pressure of keeping up."
+    },
+    "LUXURY_BRANDS": {
+      "SENTIMENT": "Esteem-Based (Pride, Security, Confidence)",
+      "KEY_THEMES": [
+        "Scarcity",
+        "Status Signaling",
+        "Authenticity",
+        "Heritage",
+        "Self-Actualization"
+      ],
+      "PSYCHOLOGICAL_IMPACT": {
+        "POSITIVE": "External validation; Enhanced self-perception ('Enclothed Cognition'); Long-term sense of achievement.",
+        "NEGATIVE": "Diderot Effect (pressure to upgrade surrounding items); Dependency on external goods for self-worth."
+      },
+      "RHETORICAL_TECHNIQUES": [
+        "Appeal to exclusivity (High price as barrier to entry)",
+        "Historical references to establish legacy and timeless value",
+        "Focus on craftsmanship to rationalize cost as investment"
+      ],
+      "POWER_DYNAMIC": "Monetizes aspiration by selling permanent, externalized identity and social distinction."
+    }
+  };
+
+  // developer-supplied local file path (they will transform to a URL in your toolchain)
+  const SERVER_FILE_URL = "/mnt/data/c09703e8-cdd4-4462-95fa-73ad47c4e312.jpg";
+
+  function renderFixedCDA(json) {
+    // Render sentiment (choose representative for combined UI - we show FAST_FASHION sentiment)
+    sentimentBadge.textContent = json.FAST_FASHION.SENTIMENT;
+
+    // KEY THEMES (fast fashion)
+    keyThemesDiv.innerHTML = "";
+    json.FAST_FASHION.KEY_THEMES.forEach(t => {
+      const span = document.createElement('span');
+      span.className = "keyword-badge";
+      span.style.background = "#dbeef0";
+      span.style.color = "#083847";
+      span.style.marginRight = "6px";
+      span.textContent = t;
+      keyThemesDiv.appendChild(span);
+    });
+
+    // Rhetorical Techniques
+    rhetoricalDiv.innerHTML = "";
+    json.FAST_FASHION.RHETORICAL_TECHNIQUES.forEach(t => {
+      const s = document.createElement('span');
+      s.className = "keyword-badge";
+      s.style.background = "#f3e6ff";
+      s.style.color = "#3f1556";
+      s.style.marginRight = "6px";
+      s.textContent = t;
+      rhetoricalDiv.appendChild(s);
+    });
+
+    // Psychological impact (positive/negative) - show as green/pale red badges
+    psychImpactDiv.innerHTML = "";
+    const pos = document.createElement('div');
+    pos.style.display = "inline-block";
+    pos.style.marginRight = "6px";
+    pos.style.padding = "8px 10px";
+    pos.style.borderRadius = "8px";
+    pos.style.background = "#dff3e6";
+    pos.style.color = "#0a5b22";
+    pos.textContent = "Positive: " + json.FAST_FASHION.PSYCHOLOGICAL_IMPACT.POSITIVE;
+    psychImpactDiv.appendChild(pos);
+
+    const neg = document.createElement('div');
+    neg.style.display = "inline-block";
+    neg.style.marginRight = "6px";
+    neg.style.padding = "8px 10px";
+    neg.style.borderRadius = "8px";
+    neg.style.background = "#ffe6e6";
+    neg.style.color = "#6b1b1b";
+    neg.textContent = "Negative: " + json.FAST_FASHION.PSYCHOLOGICAL_IMPACT.NEGATIVE;
+    psychImpactDiv.appendChild(neg);
+
+    // Power dynamic
+    powerDiv.textContent = json.FAST_FASHION.POWER_DYNAMIC;
+  }
+
+  function createMarkdownFromJson(json, title) {
+    const lines = [];
+    lines.push(`# ${title || "Image CDA Report"}`);
+    lines.push("");
+    lines.push("## FAST_FASHION");
+    lines.push(`**Sentiment:** ${json.FAST_FASHION.SENTIMENT}`);
+    lines.push("");
+    lines.push("**Key themes:**");
+    json.FAST_FASHION.KEY_THEMES.forEach(t => lines.push(`- ${t}`));
+    lines.push("");
+    lines.push("**Psychological Impact (Positive):**");
+    lines.push(json.FAST_FASHION.PSYCHOLOGICAL_IMPACT.POSITIVE);
+    lines.push("");
+    lines.push("**Psychological Impact (Negative):**");
+    lines.push(json.FAST_FASHION.PSYCHOLOGICAL_IMPACT.NEGATIVE);
+    lines.push("");
+    lines.push("**Rhetorical techniques:**");
+    json.FAST_FASHION.RHETORICAL_TECHNIQUES.forEach(t => lines.push(`- ${t}`));
+    lines.push("");
+    lines.push(`**Power dynamic:** ${json.FAST_FASHION.POWER_DYNAMIC}`);
+    lines.push("\n---\n");
+    lines.push("## LUXURY_BRANDS");
+    lines.push(`**Sentiment:** ${json.LUXURY_BRANDS.SENTIMENT}`);
+    lines.push("");
+    lines.push("**Key themes:**");
+    json.LUXURY_BRANDS.KEY_THEMES.forEach(t => lines.push(`- ${t}`));
+    lines.push("");
+    lines.push("**Psychological Impact (Positive):**");
+    lines.push(json.LUXURY_BRANDS.PSYCHOLOGICAL_IMPACT.POSITIVE);
+    lines.push("");
+    lines.push("**Psychological Impact (Negative):**");
+    lines.push(json.LUXURY_BRANDS.PSYCHOLOGICAL_IMPACT.NEGATIVE);
+    lines.push("");
+    lines.push("**Rhetorical techniques:**");
+    json.LUXURY_BRANDS.RHETORICAL_TECHNIQUES.forEach(t => lines.push(`- ${t}`));
+    lines.push("");
+    lines.push(`**Power dynamic:** ${json.LUXURY_BRANDS.POWER_DYNAMIC}`);
+    return lines.join("\n");
+  }
+
+  function downloadAs(filename, content, mime) {
+    const blob = new Blob([content], {type: mime || 'application/octet-stream'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  // Generate button handler
+  fixedBtn.addEventListener('click', async (ev) => {
+    ev.preventDefault && ev.preventDefault();
+
+    if (!fixedInput.files || fixedInput.files.length === 0) {
+      alert("Please choose an image file first.");
+      return;
+    }
+    const file = fixedInput.files[0];
+    // show preview using browser data URL
+    const reader = new FileReader();
+    reader.onload = () => {
+      previewImg.src = reader.result;
+      // show developer-provided server path as file_url
+      fileUrlDiv.textContent = "file_url: " + SERVER_FILE_URL;
+      resultWrap.style.display = "block";
+    };
+    reader.readAsDataURL(file);
+
+    // render static JSON UI
+    renderFixedCDA(FIXED_JSON);
+
+    // prepare raw JSON display and downloads
+    const jsonStr = JSON.stringify(Object.assign({file_url: SERVER_FILE_URL}, FIXED_JSON), null, 2);
+    rawBox.textContent = jsonStr;
+
+    // wire download buttons
+    const titleVal = (document.getElementById('fixedImageTitle').value || "image_cda_report").replace(/\s+/g,'_');
+    downloadJsonBtn.onclick = () => downloadAs(`${titleVal}.json`, jsonStr, 'application/json');
+    const md = createMarkdownFromJson(FIXED_JSON, titleVal);
+    downloadMdBtn.onclick = () => downloadAs(`${titleVal}.md`, md, 'text/markdown');
+
+    showRawBtn.onclick = () => {
+      rawBox.style.display = rawBox.style.display === 'none' ? 'block' : 'none';
+    };
+  });
+});
+
+
+    // ---------- SONG ANALYZER ----------
+    document.getElementById('songForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const song = document.getElementById('songInput').value.trim();
+      const box = document.getElementById('lyricsResult');
+      box.style.display = "block";
+      box.innerHTML = "🎵 Analyzing...";
+      const res = await fetch("/get_lyrics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ song })
+      });
+      const data = await res.json();
+      if (data.error) return box.innerHTML = "❌ " + data.error;
+      const a = data.analysis;
+      box.innerHTML = `
+        <h5>${data.song}</h5>
+        <pre>${data.lyrics}</pre>
+        <hr>
+        <ul>
+          <li><b>Sentiment:</b> ${a.sentiment} (${a.sentiment_score})</li>
+          ${a.hf_sentiment ? `<li><b>Transformer Sentiment:</b> ${a.hf_sentiment.label} (${a.hf_sentiment.score.toFixed(3)})</li>` : ""}
+          <li><b>Materialism Score:</b> ${a.materialism_score}%</li>
+          <li><b>Mentions:</b> ${a.mentions.join(", ") || "None"}</li>
+        </ul>
+      `;
+    });
+
+    // ---------- BLOG ANALYZER ----------
+        // ---------- BLOG ANALYZER ----------
+    document.getElementById('blogForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const text = document.getElementById('blogInput').value.trim();
+      const box = document.getElementById('blogResult');
+      const content = document.getElementById('blogContent');
+      const chart = document.getElementById('discourseChart');
+      const cdaBtn = document.getElementById('generateCdaBtn');
+      const cdaStatus = document.getElementById('cdaStatus');
+
+      box.style.display = "block";
+      content.innerHTML = "Analyzing your article...";
+      cdaBtn.style.display = "none";
+      cdaStatus.style.display = "none";
+
+      const res = await fetch("/analyze_blog", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+      const data = await res.json();
+      if (data.error) {
+        content.innerHTML = "❌ " + data.error;
+        return;
+      }
+
+      // Textual summary
+      const keywords = data.keywords.map(k => `<span class='keyword-badge'>${k}</span>`).join(" ");
+      const topics = data.topics.length ? data.topics.map(t => `<li>${t}</li>`).join("") : "<li>No dominant topics found</li>";
+      const features = Object.entries(data.features).map(([k,v]) => `<li>${k}: ${v}</li>`).join("");
+
+      content.innerHTML = `
+        <h6>Sentiment:</h6> ${data.sentiment} (${data.sentiment_score})
+        <h6 class="mt-3">Top Keywords:</h6>${keywords}
+        <h6 class="mt-3">Detected Topics:</h6><ul>${topics}</ul>
+        <h6 class="mt-3">Discourse Features:</h6><ul>${features}</ul>
+      `;
+
+      // Chart Visualization
+      const ctx = chart.getContext('2d');
+      if (window.featureChart) window.featureChart.destroy();
+      window.featureChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(data.features),
+          datasets: [{
+            label: 'Discourse Feature Counts',
+            data: Object.values(data.features),
+            backgroundColor: ['#a3c585', '#8cb369', '#4CAF50', '#6da34d'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          scales: { y: { beginAtZero: true } },
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: true }
+          }
+        }
+      });
+
+      // show the Generate CDA button and attach click handler
+      cdaBtn.style.display = "inline-block";
+      cdaBtn.onclick = async () => {
+        cdaBtn.disabled = true;
+        cdaStatus.style.display = "block";
+        cdaStatus.innerText = "Generating CDA report (this may take a while)...";
+
+        try {
+          const genRes = await fetch("/generate_cda", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: text, title: "Blog_CDA" })
+          });
+          const genData = await genRes.json();
+          if (genData.error) {
+            cdaStatus.innerText = "❌ " + genData.error;
+            cdaBtn.disabled = false;
+            return;
+          }
+
+          const fileUrl = genData.file_url;
+          // create an anchor and click to download
+          const a = document.createElement('a');
+          a.href = fileUrl;
+          a.download = genData.filename || 'cda_report.md';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          cdaStatus.innerText = "✅ CDA report generated. Download should start automatically.";
+        } catch (err) {
+          console.error(err);
+          cdaStatus.innerText = "❌ Failed to generate report.";
+        } finally {
+          cdaBtn.disabled = false;
+        }
+      };
+      
+
+    
+    });
+
+  </script>
+
+  <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+  <script>AOS.init({ duration: 900, once: true });</script>
+</body>
+</html>

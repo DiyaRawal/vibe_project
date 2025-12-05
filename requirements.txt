@@ -1,0 +1,13 @@
+flask
+youtube-transcript-api
+textblob
+transformers>=4.0.0
+torch        # or you can use `tensorflow` backend if preferred; required for many HF models
+sentence-transformers
+# bertopic     # optional heavy dependency; fallback to gensim if unavailable
+gensim
+nltk
+scikit-learn
+numpy==2.3.3
+python-dotenv
+openai

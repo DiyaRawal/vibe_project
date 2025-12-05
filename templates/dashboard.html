@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sleek Sense - Dashboard</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts for magazine feel -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background-color: #fff;
+        color: #222;
+        font-family: "Lato", sans-serif;
+        line-height: 1.7;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: "Playfair Display", serif;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+      .navbar {
+        background-color: #111 !important;
+      }
+      .navbar-brand,
+      .nav-link {
+        color: #fff !important;
+        font-weight: 500;
+      }
+      .brand-logo {
+        height: 38px;
+        margin-right: 10px;
+      }
+
+      /* Hero Cover */
+      .hero {
+        text-align: center;
+        padding: 6rem 2rem;
+        border-bottom: 1px solid #ddd;
+      }
+      .hero h1 {
+        font-size: 3rem;
+        font-weight: 800;
+      }
+      .hero p {
+        max-width: 700px;
+        margin: auto;
+        color: #444;
+        font-size: 1.2rem;
+      }
+
+      /* Article Style Section */
+      .why-section {
+        max-width: 1100px;
+        margin: 4rem auto;
+        padding: 2rem;
+        border-bottom: 1px solid #eee;
+      }
+      .why-section p:first-letter {
+        float: left;
+        font-size: 3rem;
+        line-height: 1;
+        font-family: "Playfair Display", serif;
+        padding-right: 6px;
+        font-weight: 700;
+      }
+      .editorial-images {
+        position: relative;
+        height: 300px;
+      }
+      .editorial-images img {
+        width: 45%;
+        border-radius: 6px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        position: absolute;
+      }
+      .editorial-images img:first-child {
+        top: 0;
+        left: 10%;
+        z-index: 2;
+      }
+      .editorial-images img:last-child {
+        bottom: 0;
+        right: 10%;
+        z-index: 1;
+      }
+
+      /* KPI Pull Quotes */
+      .kpi-card {
+        background: #f9f9f9;
+        border: none;
+        padding: 2rem;
+        font-family: "Playfair Display", serif;
+      }
+      .kpi-card h3 {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #111;
+      }
+      .kpi-card h6 {
+        font-size: 0.9rem;
+        letter-spacing: 2px;
+        color: #999;
+      }
+
+      /* Chart Section like infographics */
+      .chart-container {
+        height: 280px;
+      }
+      .chart-card {
+        border: none;
+        border-top: 2px solid #111;
+        border-bottom: 1px solid #ddd;
+        padding: 2rem;
+      }
+      .chart-description {
+        font-size: 0.9rem;
+        color: #555;
+        margin-top: 0.8rem;
+        font-style: italic;
+      }
+
+      footer {
+        background: #111;
+        color: #eee;
+        padding: 1rem;
+        margin-top: 3rem;
+        text-align: center;
+        font-size: 0.9rem;
+      }
+
+      /* Navbar magazine style */
+      .navbar .nav-link {
+        transition: all 0.3s ease;
+      }
+      .navbar .nav-link:hover {
+        color: #e85c41 !important; /* Coral accent */
+      }
+      .navbar .nav-link::after {
+        content: "";
+        display: block;
+        width: 0;
+        height: 1px;
+        background: #e85c41;
+        transition: width 0.3s;
+        margin: auto;
+      }
+      .navbar .nav-link:hover::after {
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav
+      class="navbar navbar-expand-lg fixed-top shadow-sm"
+      style="background: #fff; border-bottom: 1px solid #eee"
+    >
+      <div class="container-fluid">
+        <!-- Brand Logo & Name -->
+        <a
+          class="navbar-brand d-flex align-items-center"
+          href="/"
+          style="
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #111;
+          "
+        >
+          <img
+            src="/static/logo.png"
+            alt="Logo"
+            class="brand-logo"
+            style="height: 40px; margin-right: 8px"
+          />
+          Sleek Sense
+        </a>
+
+        <!-- Nav Links -->
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div
+          class="collapse navbar-collapse justify-content-end"
+          id="navbarNav"
+        >
+          <ul
+            class="navbar-nav"
+            style="
+              font-family: 'Lato', sans-serif;
+              font-size: 0.9rem;
+              letter-spacing: 1px;
+              text-transform: uppercase;
+            "
+          >
+            <li class="nav-item">
+              <a
+                class="nav-link active"
+                href="/"
+                style="color: #111; padding: 0.8rem; position: relative"
+              >
+                Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="/psychology"
+                style="color: #111; padding: 0.8rem; position: relative"
+              >
+                Psychological Impacts
+              </a>
+            </li>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="/playground"
+                style="color: #111; padding: 0.8rem; position: relative"
+              >
+                Playground
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Cover -->
+    <section class="hero" data-aos="fade-up">
+      <h1>Sleek Sense</h1>
+      <p>
+        A fashion-inspired editorial dashboard exploring the psychological and
+        environmental discourse of fast fashion vs luxury.
+      </p>
+    </section>
+
+    <!-- Why It Matters Article -->
+    <section class="why-section row align-items-center">
+      <div class="col-md-6" data-aos="fade-right">
+        <h2>Why It Matters</h2>
+        <p>
+          Fashion is more than clothing — it’s identity, confidence, and
+          culture. But behind the glossy ads and trending styles lies a complex
+          story: fast fashion drives impulse buying, social comparison, and
+          financial stress, while also straining our planet’s resources.
+        </p>
+        <p>
+          By analyzing <strong>psychological impacts</strong> alongside
+          <strong>environmental sustainability</strong>, Sleek Sense helps us
+          make informed choices that benefit both our well-being and the Earth.
+          🌍
+        </p>
+      </div>
+      <div class="col-md-6" data-aos="fade-left">
+        <div class="editorial-images">
+          <img src="/static/fashion1.png" alt="Fashion Illustration 1" />
+          <img src="/static/fashion2.png" alt="Fashion Illustration 2" />
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Pull Quotes -->
+    <div class="container my-5">
+      <div class="row g-4 text-center">
+        <div class="col-md-3" data-aos="zoom-in">
+          <div class="kpi-card">
+            <h6>DEAD STOCK</h6>
+            <h3>18%</h3>
+          </div>
+        </div>
+        <div class="col-md-3" data-aos="zoom-in" data-aos-delay="100">
+          <div class="kpi-card">
+            <h6>RETURN RATE</h6>
+            <h3>20%</h3>
+          </div>
+        </div>
+        <div class="col-md-3" data-aos="zoom-in" data-aos-delay="200">
+          <div class="kpi-card">
+            <h6>WATER USE</h6>
+            <h3>3,000 L</h3>
+          </div>
+        </div>
+        <div class="col-md-3" data-aos="zoom-in" data-aos-delay="300">
+          <div class="kpi-card">
+            <h6>CO₂ EMISSIONS</h6>
+            <h3>12 KG</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="container">
+      <h4 class="my-4" style="font-family: 'Playfair Display', serif">
+        Business & Consumer Behavior
+      </h4>
+      <div class="row g-4">
+        <div class="col-md-6" data-aos="fade-up">
+          <div class="chart-card">
+            <h6>Dead Stock (%)</h6>
+            <div class="chart-container">
+              <canvas id="deadStockChart"></canvas>
+            </div>
+            <p class="chart-description">
+              Unsold stock levels reveal overproduction and inefficiency in
+              predicting consumer demand.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+          <div class="chart-card">
+            <h6>Return Reasons (%)</h6>
+            <div class="chart-container">
+              <canvas id="returnChart"></canvas>
+            </div>
+            <p class="chart-description">
+              Reasons for returns: wrong size/fit, poor quality, or
+              impulse-driven regret.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <h4 class="my-4" style="font-family: 'Playfair Display', serif">
+        Sustainability Metrics
+      </h4>
+      <div class="row g-4">
+        <div class="col-md-6" data-aos="fade-up">
+          <div class="chart-card">
+            <h6>Water Use per Garment</h6>
+            <div class="chart-container"><canvas id="waterChart"></canvas></div>
+            <p class="chart-description">
+              Luxury items consume more water per garment but are produced in
+              smaller volumes.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+          <div class="chart-card">
+            <h6>CO₂ Emissions per Garment</h6>
+            <div class="chart-container"><canvas id="co2Chart"></canvas></div>
+            <p class="chart-description">
+              Shows greenhouse gas footprint per piece of clothing.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6" data-aos="fade-up">
+          <div class="chart-card">
+            <h6>Textile Waste (%)</h6>
+            <div class="chart-container"><canvas id="wasteChart"></canvas></div>
+            <p class="chart-description">
+              Compares recycled vs landfilled textile waste proportions.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+          <div class="chart-card">
+            <h6>Animal Product Usage</h6>
+            <p class="chart-description">
+              <strong>Fast Fashion:</strong> {{
+              data['fast_fashion']['animal_use'] }}<br />
+              <strong>Luxury:</strong> {{ data['luxury']['animal_use'] }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer><p>© Sleek Sense 2025. Styled like a magazine spread.</p></footer>
+
+    <!-- Chart Scripts -->
+    <script>
+      const ffBrands = {{ data['fast_fashion']['brands']|tojson }};
+      const luxBrands = {{ data['luxury']['brands']|tojson }};
+
+      new Chart(document.getElementById('deadStockChart'), {
+        type: 'bar',
+        data: { labels: [...ffBrands, ...luxBrands],
+          datasets: [{ label: 'Dead Stock %', data: [...{{ data['fast_fashion']['dead_stock'] }}, ...{{ data['luxury']['dead_stock'] }}],
+            backgroundColor: ['#999','#333','#E85C41','#1B1F3B'] }] }
+      });
+
+      new Chart(document.getElementById('returnChart'), {
+        type: 'pie',
+        data: { labels: Object.keys({{ data['fast_fashion']['return_rates']|tojson }}),
+          datasets: [{ data: Object.values({{ data['fast_fashion']['return_rates']|tojson }}),
+            backgroundColor: ['#999','#E85C41','#1B1F3B'] }] }
+      });
+
+      new Chart(document.getElementById('waterChart'), {
+        type: 'bar',
+        data: { labels: [...ffBrands, ...luxBrands],
+          datasets: [{ label: 'Liters/garment', data: [...{{ data['fast_fashion']['water_use'] }}, ...{{ data['luxury']['water_use'] }}],
+            backgroundColor: ['#999','#333','#E85C41','#1B1F3B'] }] }
+      });
+
+      new Chart(document.getElementById('co2Chart'), {
+        type: 'bar',
+        data: { labels: [...ffBrands, ...luxBrands],
+          datasets: [{ label: 'Kg CO₂/garment', data: [...{{ data['fast_fashion']['co2'] }}, ...{{ data['luxury']['co2'] }}],
+            backgroundColor: ['#999','#333','#E85C41','#1B1F3B'] }] }
+      });
+
+      new Chart(document.getElementById('wasteChart'), {
+        type: 'doughnut',
+        data: { labels: Object.keys({{ data['fast_fashion']['waste']|tojson }}),
+          datasets: [{ label: 'Fast Fashion Waste %', data: Object.values({{ data['fast_fashion']['waste']|tojson }}),
+            backgroundColor: ['#999','#E85C41','#1B1F3B'] }] }
+      });
+    </script>
+
+    <!-- AOS + Bootstrap -->
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script>
+      AOS.init({ duration: 1000, once: true });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

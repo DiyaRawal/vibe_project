@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sleek Sense - Psychological Impacts</title>
+
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Plotly -->
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@600;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* Page basics */
+      body {
+        background-color: #fff;
+        color: #222;
+        font-family: "Lato", sans-serif;
+        line-height: 1.7;
+        padding-bottom: 60px;
+      }
+      h1,h2,h3,h4 {
+        font-family: "Playfair Display", serif;
+        font-weight: 700;
+      }
+
+      /* Navbar */
+      .navbar { background-color: #fff !important; }
+      .navbar .nav-link:hover { color: #e85c41 !important; }
+
+      /* Layout + cards */
+      .why-section { max-width: 1100px; margin: 2.5rem auto; padding: 1rem; }
+      .panel {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+        padding: 1.25rem;
+        margin-bottom: 1.25rem;
+        border: 1px solid #f0f0f0;
+      }
+
+      /* Chart card visuals */
+      .chart-card {
+        border: none;
+        border-top: 2px solid #111;
+        border-bottom: 1px solid #eee;
+        padding: 1.2rem 1.4rem;
+        margin: 0 0 1.8rem 0;
+        background: #fff;
+        min-height: 420px;                /* comfortable default height */
+        cursor: pointer;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        box-sizing: border-box;
+        overflow: visible;                /* allow legend/axis labels to be visible */
+        position: relative;
+      }
+      .chart-title {
+        margin-bottom: 12px;
+        font-family: "Playfair Display", serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+      }
+
+      /* Chart container - size is controlled via JS, but keep flexible CSS */
+      .chart-div {
+        width: 100% !important;
+        max-width: 100%;
+        height: 100%;                     /* JS will measure actual clientHeight and set Plotly layout accordingly */
+        min-height: 320px;
+        box-sizing: border-box;
+        padding: 6px;
+        overflow: visible;
+        position: relative;
+        display: block;
+      }
+
+      /* Ensure svg/canvas don't expand beyond parent */
+      .chart-div svg,
+      .chart-div canvas,
+      .chart-div .main-svg,
+      .chart-div .js-plotly-plot {
+        max-width: 100% !important;
+        box-sizing: border-box;
+      }
+
+      .filter-row { margin-bottom: 1rem; }
+      .loading { display:flex; align-items:center; justify-content:center; height:260px; color:#888; }
+
+      /* Modal */
+      .modal-plot { width: 100%; height: 88vh; padding: 12px; box-sizing: border-box; overflow: visible; }
+
+      /* Small screens */
+      @media (max-width: 767px) {
+        .chart-card { min-height: 380px; }
+        .chart-div { min-height: 360px; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Navbar (keeps your existing style) -->
+    <nav class="navbar navbar-expand-lg fixed-top shadow-sm" style="background: #fff; border-bottom: 1px solid #eee">
+      <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="/" style="font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: #111;">
+          <img src="/static/logo.png" alt="Logo" class="brand-logo" style="height: 40px; margin-right: 8px" />
+          Sleek Sense
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+          <ul class="navbar-nav" style="font-family: 'Lato', sans-serif; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase;">
+            <li class="nav-item"><a class="nav-link" href="/" style="color: #111; padding: 0.8rem;">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link active" href="/psychology" style="color: #111; padding: 0.8rem;">Psychological Impacts</a></li>
+            <li class="nav-item"><a class="nav-link" href="/playground" style="color: #111; padding: 0.8rem;">Playground</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container" style="padding-top:100px; padding-bottom:60px;">
+      <div class="row mb-3">
+        <div class="col-12">
+          <h1>Psychological Impacts — Interactive Visuals</h1>
+          <p class="text-muted">Explore consumer psychology and engagement metrics with interactive Plotly charts. </p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="row filter-row">
+        <div class="col-md-6">
+          <input id="searchInput" class="form-control" placeholder="Filter charts by name (e.g., 'sentiment', 'monthly')" />
+        </div>
+        
+      </div>
+
+      <!-- Charts grid -->
+      <div id="charts-grid" class="row g-3"></div>
+      <div id="empty-msg" class="text-center text-muted" style="display:none;">No charts found in <code>static/graphs/</code>.</div>
+    </div>
+
+    <!-- Modal for large view -->
+    <div class="modal fade" id="chartModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 id="modalTitle" class="modal-title"></h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="modalPlot" class="modal-plot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- sample uploaded image (developer-provided path) -->
+    <div style="position:fixed; right:18px; bottom:18px; z-index:20; opacity:0.95;">
+      <img src="/static/logo.png" alt="sample" style="width:140px; border-radius:6px; border:1px solid #eee;" />
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      // ---------- Utilities ----------
+      function debounce(fn, wait = 120) {
+        let t;
+        return function(...args) {
+          clearTimeout(t);
+          t = setTimeout(() => fn.apply(this, args), wait);
+        };
+      }
+
+      // Safe sanitize - preserve user's layout but we'll set exact width/height below
+      function sanitizeLayout(layout) {
+        layout = layout || {};
+        layout.margin = layout.margin || { l: 48, r: 32, t: 60, b: 48 };
+        return layout;
+      }
+
+      // Core: render a Plotly figure sized to the container's exact clientWidth/clientHeight.
+      // This forces Plotly canvas to fit and prevents clipping.
+      async function renderPlotlyInto(containerEl, figJson) {
+        if (!containerEl) return;
+        const data = figJson.data || figJson.traces || figJson.trace || [];
+        const userLayout = figJson.layout || figJson.Layout || {};
+        const layoutBase = sanitizeLayout(userLayout);
+
+        // measure container AFTER it's in DOM
+        const rect = containerEl.getBoundingClientRect();
+        const width = Math.max(100, Math.floor(rect.width));
+        const height = Math.max(120, Math.floor(rect.height));
+
+        // compose final layout: explicitly set width/height to the container
+        const layout = {
+          ...layoutBase,
+          ...userLayout,
+          autosize: false,   // we control size explicitly
+          width: width,
+          height: height,
+          margin: layoutBase.margin
+        };
+
+        const config = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ['sendDataToCloud'] };
+
+        try {
+          // If there's already a plot, use react to keep handlers; otherwise newPlot
+          if (containerEl._hasPlotly) {
+            await Plotly.react(containerEl, data, layout, config);
+          } else {
+            await Plotly.newPlot(containerEl, data, layout, config);
+            containerEl._hasPlotly = true;
+          }
+
+          // Ensure final relayout/resizing after DOM reflow
+          setTimeout(() => {
+            try {
+              const w2 = Math.max(100, Math.floor(containerEl.getBoundingClientRect().width));
+              const h2 = Math.max(120, Math.floor(containerEl.getBoundingClientRect().height));
+              Plotly.relayout(containerEl, { width: w2, height: h2 }).then(() => {
+                try { Plotly.Plots.resize(containerEl); } catch(e){}
+              }).catch(()=>{});
+            } catch (e) {}
+          }, 140);
+        } catch (e) {
+          console.error("Plotly render error:", e);
+          containerEl.innerHTML = '<div class="loading">Plot render error</div>';
+        }
+      }
+
+      // Resize handler - relayout every visible chart to the container's current dims
+      const resizeAll = debounce(() => {
+        document.querySelectorAll(".chart-div").forEach(el => {
+          if (!el._hasPlotly) return;
+          try {
+            const w = Math.max(100, Math.floor(el.getBoundingClientRect().width));
+            const h = Math.max(120, Math.floor(el.getBoundingClientRect().height));
+            Plotly.relayout(el, { width: w, height: h }).then(() => {
+              try { Plotly.Plots.resize(el); } catch(e){}
+            }).catch(()=>{});
+          } catch(e){}
+        });
+      }, 180);
+      window.addEventListener("resize", resizeAll);
+
+      // Ensure modal chart is measured after modal finishes opening
+      document.addEventListener("shown.bs.modal", function () {
+        setTimeout(() => {
+          const el = document.getElementById("modalPlot");
+          if (!el || !el._hasPlotly) return;
+          try {
+            const w = Math.max(100, Math.floor(el.getBoundingClientRect().width));
+            const h = Math.max(120, Math.floor(el.getBoundingClientRect().height));
+            Plotly.relayout(el, { width: w, height: h }).then(() => Plotly.Plots.resize(el)).catch(()=>{});
+          } catch (e) {}
+        }, 220);
+      });
+
+      // ---------- Chart grid rendering ----------
+      const FULL_WIDTH_KEYWORDS = ["correlation","heatmap","monthly","trend","brand_counts","correlation_matrix","monthly_sentiment"];
+
+      let ALL_CHARTS = [];
+
+      async function loadChartsList() {
+        try {
+          const resp = await fetch("/psychology_charts");
+          const json = await resp.json();
+          ALL_CHARTS = json.charts || [];
+          renderChartsGrid(ALL_CHARTS);
+        } catch (err) {
+          console.error("Failed to load chart list", err);
+          document.getElementById("empty-msg").style.display = "block";
+        }
+      }
+
+      function decideFullWidth(ch) {
+        if (ch.layout === "full") return true;
+        if (ch.layout === "half") return false;
+        return FULL_WIDTH_KEYWORDS.some(k => ch.name.toLowerCase().includes(k));
+      }
+
+      function renderChartsGrid(charts) {
+        const grid = document.getElementById("charts-grid");
+        grid.innerHTML = "";
+        const q = document.getElementById("searchInput").value.trim().toLowerCase();
+        const visible = charts.filter(ch => ch.name.toLowerCase().includes(q));
+        document.getElementById("empty-msg").style.display = visible.length ? "none" : "block";
+
+        visible.forEach((ch, idx) => {
+          const isFull = decideFullWidth(ch);
+          const col = document.createElement("div");
+          col.className = isFull ? "col-12" : "col-md-6";
+
+          const card = document.createElement("div");
+          card.className = "chart-card shadow-sm";
+
+          const title = document.createElement("div");
+          title.className = "chart-title";
+          title.innerText = ch.name || `Chart ${idx + 1}`;
+
+          const chartDiv = document.createElement("div");
+          chartDiv.id = `chart-${idx}`;
+          chartDiv.className = "chart-div";
+          // set an explicit CSS-driven height for the card; JS will set Plotly to match that height
+          chartDiv.style.height = isFull ? "520px" : "420px";
+
+          card.addEventListener("click", () => openModal(ch));
+
+          card.appendChild(title);
+          card.appendChild(chartDiv);
+          col.appendChild(card);
+          grid.appendChild(col);
+
+          // fetch and render plotly JSON sized to container
+          (async () => {
+            try {
+              const r = await fetch(ch.file);
+              const fig = await r.json();
+              await renderPlotlyInto(chartDiv, fig);
+            } catch (err) {
+              chartDiv.innerHTML = `<div class="loading">Could not load chart: ${ch.name}</div>`;
+              console.error("Error loading chart", ch.file, err);
+            }
+          })();
+        });
+      }
+
+      // filter box wiring
+      document.getElementById("searchInput").addEventListener("input", debounce(() => {
+        renderChartsGrid(ALL_CHARTS);
+      }, 160));
+
+      // ---------- Modal open logic ----------
+      async function openModal(chartObj) {
+        const modalTitle = document.getElementById("modalTitle");
+        const modalPlot = document.getElementById("modalPlot");
+        modalTitle.innerText = chartObj.name || "";
+        modalPlot.innerHTML = '<div class="loading">Loading...</div>';
+        const modalInstance = new bootstrap.Modal(document.getElementById("chartModal"));
+        modalInstance.show();
+
+        try {
+          const r = await fetch(chartObj.file);
+          const fig = await r.json();
+          // set modalPlot explicit height to fill modal body (CSS already manages most of it)
+          modalPlot.style.height = `${Math.max(360, Math.floor(window.innerHeight * 0.78))}px`;
+          await renderPlotlyInto(modalPlot, fig);
+        } catch (err) {
+          modalPlot.innerHTML = `<div class="p-4 text-center text-muted">Failed to load chart.</div>`;
+          console.error("Error loading modal chart", chartObj.file, err);
+        }
+      }
+
+      // init
+      document.addEventListener("DOMContentLoaded", async () => {
+        await loadChartsList();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+# core
+nltk
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn
+wordcloud
+
+# optional heavy (install later if needed)
+transformers
+sentence-transformers
+bertopic
+gensim
+spacy
+pytesseract
+youtube-transcript-api
+Pillow
